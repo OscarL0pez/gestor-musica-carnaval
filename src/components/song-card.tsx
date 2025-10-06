@@ -244,27 +244,15 @@ export function SongCard({
                 </div>
 
                 <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                  {isAdmin && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onEdit?.(song)}
-                      className="text-blue-600 hover:text-blue-800"
-                      title="Editar canción"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                  )}
-                
-                {/* Indicador visual de expansión */}
-                <div className="text-gray-400">
-                  {isExpanded ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
+                  {/* Indicador visual de expansión */}
+                  <div className="text-gray-400">
+                    {isExpanded ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </div>
                 </div>
-              </div>
               </div>
             </div>
 
@@ -402,6 +390,33 @@ export function SongCard({
         {/* Admin Tab Content */}
         {activeTab === 'admin' && (
           <div className="space-y-4">
+            {/* Sección de Edición */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                    <Edit className="h-4 w-4 text-blue-600" />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-sm font-medium text-blue-800 mb-1">
+                    Edición de Canción
+                  </h3>
+                  <p className="text-sm text-blue-700 mb-3">
+                    Modifica la información de la canción, letra o archivos de audio.
+                  </p>
+                  <button
+                    onClick={() => onEdit?.(song)}
+                    className="inline-flex items-center px-3 py-2 border border-blue-300 shadow-sm text-sm leading-4 font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                  >
+                    <Edit className="h-4 w-4 mr-2" />
+                    Editar Canción
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Sección de Eliminación */}
             <div className="bg-red-50 border border-red-200 rounded-lg p-4">
               <div className="flex items-start space-x-3">
                 <div className="flex-shrink-0">
@@ -411,10 +426,10 @@ export function SongCard({
                 </div>
                 <div className="flex-1">
                   <h3 className="text-sm font-medium text-red-800 mb-1">
-                    Zona de Administración
+                    Eliminación de Canción
                   </h3>
                   <p className="text-sm text-red-700 mb-3">
-                    Las acciones en esta sección son permanentes y no se pueden deshacer.
+                    Esta acción es permanente y no se puede deshacer. Se eliminará toda la información de la canción.
                   </p>
                   <button
                     onClick={() => onDelete?.(song.id)}
