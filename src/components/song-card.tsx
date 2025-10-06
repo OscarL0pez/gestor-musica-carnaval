@@ -35,7 +35,7 @@ export function SongCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState<'lyrics' | 'audio'>('lyrics');
+  const [activeTab, setActiveTab] = useState<'lyrics' | 'audio' | 'admin'>('lyrics');
 
   const handleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
@@ -160,25 +160,16 @@ export function SongCard({
 
                 <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                   {isAdmin && (
-                    <>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onEdit?.(song)}
-                        className="text-blue-600 hover:text-blue-800"
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
+                    <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => onDelete?.(song.id)}
-                      className="text-red-600 hover:text-red-800"
+                      onClick={() => onEdit?.(song)}
+                      className="text-blue-600 hover:text-blue-800"
+                      title="Editar canción"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Edit className="h-4 w-4" />
                     </Button>
-                  </>
-                )}
+                  )}
                 
                 {/* Indicador visual de expansión */}
                 <div className="text-gray-400">
@@ -217,6 +208,18 @@ export function SongCard({
                   }`}
                 >
                   Audio ({song.audioFiles.length})
+                </button>
+              )}
+              {isAdmin && (
+                <button
+                  onClick={() => setActiveTab('admin')}
+                  className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                    activeTab === 'admin'
+                      ? 'border-red-500 text-red-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  ⚙️ Admin
                 </button>
               )}
             </div>
@@ -308,6 +311,36 @@ export function SongCard({
                 </audio>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Admin Tab Content */}
+        {activeTab === 'admin' && (
+          <div className="space-y-4">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0">
+                  <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                    <span className="text-red-600 text-sm font-semibold">⚠️</span>
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-sm font-medium text-red-800 mb-1">
+                    Zona de Administración
+                  </h3>
+                  <p className="text-sm text-red-700 mb-3">
+                    Las acciones en esta sección son permanentes y no se pueden deshacer.
+                  </p>
+                  <button
+                    onClick={() => onDelete?.(song.id)}
+                    className="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Eliminar Canción
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
