@@ -16,7 +16,11 @@ import {
   Star, 
   Sparkles,
   Music,
-  X
+  X,
+  Plus,
+  Minus,
+  Bold,
+  Type
 } from 'lucide-react';
 
 interface SongCardProps {
@@ -36,6 +40,10 @@ export function SongCard({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<'lyrics' | 'audio' | 'admin'>('lyrics');
+  
+  // Estados para accesibilidad de lectura
+  const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg' | 'xl'>('base');
+  const [isBold, setIsBold] = useState(false);
 
   const handleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
@@ -43,6 +51,39 @@ export function SongCard({
       setIsExpanded(true);
       setActiveTab('lyrics'); // Asegurar que esté en la pestaña de letra
     }
+  };
+
+  // Funciones para controles de accesibilidad
+  const increaseFontSize = () => {
+    const sizes: Array<'sm' | 'base' | 'lg' | 'xl'> = ['sm', 'base', 'lg', 'xl'];
+    const currentIndex = sizes.indexOf(fontSize);
+    if (currentIndex < sizes.length - 1) {
+      setFontSize(sizes[currentIndex + 1]);
+    }
+  };
+
+  const decreaseFontSize = () => {
+    const sizes: Array<'sm' | 'base' | 'lg' | 'xl'> = ['sm', 'base', 'lg', 'xl'];
+    const currentIndex = sizes.indexOf(fontSize);
+    if (currentIndex > 0) {
+      setFontSize(sizes[currentIndex - 1]);
+    }
+  };
+
+  const toggleBold = () => {
+    setIsBold(!isBold);
+  };
+
+  // Función para obtener las clases CSS dinámicas del texto
+  const getTextStyles = () => {
+    const sizeClasses = {
+      sm: 'text-sm',
+      base: 'text-lg', 
+      lg: 'text-xl',
+      xl: 'text-2xl'
+    };
+    
+    return `${sizeClasses[fontSize]} ${isBold ? 'font-bold' : 'font-normal'}`;
   };
 
   const handleToggleExpanded = () => {
@@ -101,21 +142,65 @@ export function SongCard({
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
                 {song.title}
               </h1>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleFullscreen}
-                className="text-gray-500 hover:text-gray-700"
-                title="Cerrar pantalla completa"
-              >
-                <X className="h-5 w-5" />
-              </Button>
+              
+              {/* Controles de accesibilidad */}
+              <div className="flex items-center gap-2">
+                {/* Controles de tamaño de fuente */}
+                <div className="flex items-center gap-1 px-3 py-1 bg-gray-100 rounded-lg">
+                  <Type className="h-4 w-4 text-gray-600" />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={decreaseFontSize}
+                    disabled={fontSize === 'sm'}
+                    className="h-6 w-6 p-0 text-gray-600 hover:text-gray-800 disabled:opacity-40"
+                    title="Reducir tamaño de letra"
+                  >
+                    <Minus className="h-3 w-3" />
+                  </Button>
+                  <span className="text-xs text-gray-600 px-1 min-w-[2rem] text-center">
+                    {fontSize.toUpperCase()}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={increaseFontSize}
+                    disabled={fontSize === 'xl'}
+                    className="h-6 w-6 p-0 text-gray-600 hover:text-gray-800 disabled:opacity-40"
+                    title="Aumentar tamaño de letra"
+                  >
+                    <Plus className="h-3 w-3" />
+                  </Button>
+                </div>
+
+                {/* Control de negrita */}
+                <Button
+                  variant={isBold ? "default" : "ghost"}
+                  size="sm"
+                  onClick={toggleBold}
+                  className={`h-8 w-8 p-0 ${isBold ? 'bg-blue-600 text-white hover:bg-blue-700' : 'text-gray-600 hover:text-gray-800'}`}
+                  title={isBold ? "Desactivar negrita" : "Activar negrita"}
+                >
+                  <Bold className="h-4 w-4" />
+                </Button>
+
+                {/* Botón cerrar */}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleFullscreen}
+                  className="text-gray-500 hover:text-gray-700 ml-2"
+                  title="Cerrar pantalla completa"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
             
             {/* Letra en pantalla completa */}
             <div className="flex-1 flex items-center justify-center">
               <div className="max-w-4xl w-full">
-                <div className="whitespace-pre-wrap font-mono leading-relaxed text-gray-800 text-lg text-center bg-gray-50 p-8 rounded-lg">
+                <div className={`whitespace-pre-wrap font-mono leading-relaxed text-gray-800 text-center bg-gray-50 p-8 rounded-lg ${getTextStyles()}`}>
                   {song.lyrics}
                 </div>
               </div>
