@@ -11,7 +11,7 @@ const ADMIN_CREDENTIALS = {
 
 const USER_CREDENTIALS = {
   username: 'Comparsa',
-  password: 'morenopolo'
+  password: 'junquillera'
 };
 
 export function useAuth() {

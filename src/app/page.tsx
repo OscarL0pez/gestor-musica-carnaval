@@ -10,7 +10,12 @@ import { SongForm } from '@/components/song-form';
 import { LoginForm } from '@/components/auth/login-form';
 import { EventsCalendar } from '@/components/calendar/events-calendar';
 import { Button } from '@/components/ui/button';
-import { Plus, Music, Calendar } from 'lucide-react';
+import { Plus, Music, Calendar, Euro } from 'lucide-react';
+import { AccountingDashboard } from '@/components/accounting/accounting-dashboard';
+import { TransactionForm, TransactionFormData } from '@/components/accounting/transaction-form';
+import { MemberForm, MemberFormData } from '@/components/accounting/member-form';
+import { ComponentsList } from '@/components/accounting/components-list';
+import { ReportsModal } from '@/components/accounting/reports-modal';
 
 export default function Home() {
   const { 
@@ -34,7 +39,13 @@ export default function Home() {
   
   const [showForm, setShowForm] = useState(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
-  const [currentView, setCurrentView] = useState<'biblioteca' | 'calendario'>('biblioteca');
+  const [currentView, setCurrentView] = useState<'biblioteca' | 'calendario' | 'contabilidad'>('biblioteca');
+  
+  // Estados para formularios de contabilidad
+  const [showTransactionForm, setShowTransactionForm] = useState(false);
+  const [showMemberForm, setShowMemberForm] = useState(false);
+  const [showReports, setShowReports] = useState(false);
+  const [showComponentsList, setShowComponentsList] = useState(false);
 
   const handleEditSong = (song: Song) => {
     setEditingSong(song);
@@ -43,6 +54,21 @@ export default function Home() {
 
   const handleDeleteSong = (id: string) => {
     deleteSong(id);
+  };
+
+  // Funciones para manejar contabilidad
+  const handleAddTransaction = (transaction: TransactionFormData) => {
+    console.log('Nueva transacción:', transaction);
+    // Aquí se integraría con Supabase en el futuro
+    setShowTransactionForm(false);
+    // Mostrar mensaje de éxito o actualizar datos
+  };
+
+  const handleAddMember = (member: MemberFormData) => {
+    console.log('Nuevo componente:', member);
+    // Aquí se integraría con Supabase en el futuro
+    setShowMemberForm(false);
+    // Mostrar mensaje de éxito o actualizar datos
   };
 
   // Mostrar loading mientras se cargan auth y canciones
@@ -79,11 +105,11 @@ export default function Home() {
       <main className="max-w-6xl mx-auto px-2 sm:px-4 py-2 sm:py-8 relative z-10 min-h-screen">
         {/* Navegación entre vistas - Mejorada para móvil */}
         <div className="flex justify-center mb-4 sm:mb-6 px-2">
-          <div className="flex bg-white rounded-lg p-1 shadow-md w-full sm:w-auto max-w-sm sm:max-w-none">
+          <div className="flex bg-white rounded-lg p-1 shadow-md w-full sm:w-auto max-w-lg sm:max-w-none">
             <Button
               onClick={() => setCurrentView('biblioteca')}
               variant={currentView === 'biblioteca' ? 'default' : 'ghost'}
-              className={`flex items-center gap-1 sm:gap-2 transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm px-2 sm:px-4 py-2 sm:py-2 ${
+              className={`flex items-center gap-1 sm:gap-2 transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm px-2 sm:px-3 py-2 sm:py-2 ${
                 currentView === 'biblioteca' 
                   ? 'bg-orange-600 text-white shadow-md' 
                   : 'text-gray-600 hover:text-orange-600'
@@ -96,7 +122,7 @@ export default function Home() {
             <Button
               onClick={() => setCurrentView('calendario')}
               variant={currentView === 'calendario' ? 'default' : 'ghost'}
-              className={`flex items-center gap-1 sm:gap-2 transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm px-2 sm:px-4 py-2 sm:py-2 ${
+              className={`flex items-center gap-1 sm:gap-2 transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm px-2 sm:px-3 py-2 sm:py-2 ${
                 currentView === 'calendario' 
                   ? 'bg-orange-600 text-white shadow-md' 
                   : 'text-gray-600 hover:text-orange-600'
@@ -105,6 +131,19 @@ export default function Home() {
               <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
               <span className="hidden xs:inline sm:inline">Calendario</span>
               <span className="xs:hidden">📅</span>
+            </Button>
+            <Button
+              onClick={() => setCurrentView('contabilidad')}
+              variant={currentView === 'contabilidad' ? 'default' : 'ghost'}
+              className={`flex items-center gap-1 sm:gap-2 transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm px-2 sm:px-3 py-2 sm:py-2 ${
+                currentView === 'contabilidad' 
+                  ? 'bg-orange-600 text-white shadow-md' 
+                  : 'text-gray-600 hover:text-orange-600'
+              }`}
+            >
+              <Euro className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="hidden xs:inline sm:inline">Presupuestos</span>
+              <span className="xs:hidden">💰</span>
             </Button>
           </div>
         </div>
@@ -264,8 +303,43 @@ export default function Home() {
               </>
             )}
           </>
-        ) : (
+        ) : currentView === 'calendario' ? (
           <EventsCalendar isAdmin={isAdmin()} />
+        ) : currentView === 'contabilidad' ? (
+          <AccountingDashboard 
+            isAdmin={isAdmin()}
+            onAddTransaction={() => setShowTransactionForm(true)}
+            onAddMember={() => setShowMemberForm(true)}
+            onViewReports={() => setShowReports(true)}
+            onViewComponents={() => setShowComponentsList(true)}
+          />
+        ) : null}
+
+        {/* Formularios de Contabilidad */}
+        {showTransactionForm && (
+          <TransactionForm
+            onSubmit={handleAddTransaction}
+            onCancel={() => setShowTransactionForm(false)}
+          />
+        )}
+
+        {showMemberForm && (
+          <MemberForm
+            onSubmit={handleAddMember}
+            onCancel={() => setShowMemberForm(false)}
+          />
+        )}
+
+        {showComponentsList && (
+          <ComponentsList
+            onClose={() => setShowComponentsList(false)}
+          />
+        )}
+
+        {showReports && (
+          <ReportsModal
+            onClose={() => setShowReports(false)}
+          />
         )}
       </main>
     </div>
